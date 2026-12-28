@@ -245,7 +245,7 @@ export function FamilyTree({ index, chapters, stories, initialFocusId }: FamilyT
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search all 1,310 names"
+            placeholder={`Search all ${index.data.people.length.toLocaleString()} names`}
             aria-label="Search the family tree"
           />
         </label>
