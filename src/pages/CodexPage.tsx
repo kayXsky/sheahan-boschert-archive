@@ -108,7 +108,7 @@ export function CodexPage() {
                 <option value="featured">Featured Ancestors</option>
                 <option value="documents">Has Tagged Documents</option>
                 <option value="links">Has Encyclopedia/Story Links</option>
-                <option value="all">All 1,763 People</option>
+                <option value="all">All {people.length.toLocaleString()} People</option>
               </select>
             </label>
           </div>

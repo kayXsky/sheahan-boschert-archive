@@ -10,11 +10,12 @@ export function HomePage() {
   const intro = useAsync(loadProjectIntro, [])
   const codex = useAsync(loadCodex, [])
 
-  if (intro.loading) return <LoadingState />
+  if (intro.loading || codex.loading) return <LoadingState />
   if (intro.error || !intro.data) return <ErrorState message={intro.error ?? 'Introduction unavailable'} />
+  if (codex.error || !codex.data) return <ErrorState message={codex.error ?? 'Codex unavailable'} />
 
-  const peopleCount = codex.data?.data.people.length ?? 1763
-  const documentCount = codex.data?.data.documents.length ?? 1791
+  const peopleCount = codex.data.data.people.length
+  const documentCount = codex.data.data.documents.length
   const chapterCount = 36
   const volumeCount = 4
   const storyCount = 30
@@ -79,7 +80,9 @@ export function HomePage() {
         <Link to="/codex" className="nav-card">
           <span>03</span>
           <h2>Family Codex</h2>
-          <p>Search 1,763 people, walk the pedigree, and open dossiers with tagged documents.</p>
+          <p>
+            Search {peopleCount.toLocaleString()} people, walk the pedigree, and open dossiers with tagged documents.
+          </p>
         </Link>
         <Link to="/directory" className="nav-card">
           <span>04</span>
@@ -88,22 +91,20 @@ export function HomePage() {
         </Link>
       </section>
 
-      {codex.data ? (
-        <section className="panel">
-          <div className="section-heading">
-            <h2>From the archive shelves</h2>
-            <p>Photographs, certificates, and story illustrations held with the family papers.</p>
-          </div>
-          <div className="highlight-grid">
-            {codex.data.data.highlights.map((item) => (
-              <figure key={item.path}>
-                <img src={assetUrl(item.path)} alt={item.caption} loading="lazy" />
-                <figcaption>{item.caption}</figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-      ) : null}
+      <section className="panel">
+        <div className="section-heading">
+          <h2>From the archive shelves</h2>
+          <p>Photographs, certificates, and story illustrations held with the family papers.</p>
+        </div>
+        <div className="highlight-grid">
+          {codex.data.data.highlights.map((item) => (
+            <figure key={item.path}>
+              <img src={assetUrl(item.path)} alt={item.caption} loading="lazy" />
+              <figcaption>{item.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
     </div>
   )
 }

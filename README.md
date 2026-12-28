@@ -10,7 +10,7 @@ https://kayxsky.github.io/sheahan-boschert-archive/
 
 - Family Encyclopedia: 36 chapters and 846 sections
 - The Yesterday Book: 4 volumes and 30 stories
-- Family Codex: 1,763 people, 1,791 tagged documents, 916 timeline events, 152 migration arcs, and 19 open mysteries
+- Family Codex: 1,310 people, 1,710 tagged documents, 916 timeline events, 152 migration arcs, and 19 open mysteries
 - Ancestor Link Directory with permanent person URLs for Ancestry profiles
 
 Living family members appear by name. Birth dates and private details for living people are not published.
