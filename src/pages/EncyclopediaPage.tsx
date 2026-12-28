@@ -74,7 +74,8 @@ export function EncyclopediaPage() {
                 <small>
                   {chapter.number}. {chapter.part}
                 </small>
-                {chapter.title}
+                <span className="toc-era">{chapter.era}</span>
+                <span className="toc-title">{chapter.title}</span>
               </Link>
               {active?.id === chapter.id
                 ? chapter.sections.map((section) => (

@@ -482,8 +482,13 @@ select {
 
 .encyclopedia-page,
 .story-page {
-  grid-template-columns: 300px 1fr;
+  grid-template-columns: 300px minmax(0, 1fr);
   align-items: start;
+}
+
+.reading-column,
+.book-page {
+  min-width: 0;
 }
 
 .toc-sidebar,
@@ -518,6 +523,18 @@ select {
 .toc-chapter small {
   display: block;
   color: var(--muted);
+}
+
+.toc-era {
+  display: block;
+  color: var(--gold-deep);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.toc-title {
+  display: block;
 }
 
 .toc-section {
@@ -585,9 +602,12 @@ select {
 
 .prose table {
   width: 100%;
+  max-width: 100%;
   border-collapse: collapse;
   margin: 1rem 0;
   font-size: 0.95rem;
+  display: block;
+  overflow-x: auto;
 }
 
 .prose th,
@@ -595,6 +615,11 @@ select {
   border: 1px solid var(--line);
   padding: 0.4rem 0.5rem;
   text-align: left;
+  overflow-wrap: break-word;
+}
+
+.prose a {
+  overflow-wrap: anywhere;
 }
 
 .prose-figure {
