@@ -25,9 +25,18 @@ function ScrollManager() {
     const params = new URLSearchParams(location.search)
     const section = params.get('section')
     if (section) {
-      const timer = window.setTimeout(() => {
-        document.getElementById(section)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      }, 80)
+      let tries = 0
+      let timer = 0
+      const scrollToSection = () => {
+        const target = document.getElementById(section)
+        if (target) {
+          target.scrollIntoView({ behavior: 'auto', block: 'start' })
+          return
+        }
+        tries += 1
+        if (tries < 24) timer = window.setTimeout(scrollToSection, 50)
+      }
+      timer = window.setTimeout(scrollToSection, 40)
       return () => window.clearTimeout(timer)
     }
     window.scrollTo(0, 0)

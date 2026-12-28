@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Markdown } from '../components/Markdown'
 import { ErrorState, LoadingState } from '../components/LoadingState'
 import { PersonChip } from '../components/PersonChip'
-import { useAsync, useDebouncedValue, useDocumentTitle } from '../hooks'
+import { useAsync, useCloseOnLocationChange, useDebouncedValue, useDocumentTitle } from '../hooks'
 import { loadCodex, loadEncyclopedia } from '../lib/data'
 import { linkPeopleInMarkdown } from '../lib/markdown'
 import { SITE_TITLE } from '../lib/paths'
@@ -17,6 +17,7 @@ export function EncyclopediaPage() {
   const [tocOpen, setTocOpen] = useState(false)
   const debounced = useDebouncedValue(query)
   const [params] = useSearchParams()
+  useCloseOnLocationChange(() => setTocOpen(false))
 
   const chapters = encyclopedia.data?.chapters ?? []
   const active = chapters.find((chapter) => chapter.id === chapterSlug) ?? null

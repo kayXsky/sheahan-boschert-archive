@@ -87,6 +87,7 @@ select {
 }
 
 .header-inner {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -503,6 +504,18 @@ select {
   padding: 1rem;
 }
 
+.toc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.toc-head h2,
+.story-toc h2 {
+  margin: 0;
+}
+
 .toc-list,
 .story-toc nav,
 .toc-group {
@@ -575,7 +588,7 @@ select {
 
 .book-section {
   margin: 1.8rem 0;
-  scroll-margin-top: 6rem;
+  scroll-margin-top: 6.5rem;
 }
 
 .book-section h2,
@@ -1322,18 +1335,70 @@ select {
     border-radius: 24px 24px 0 0;
   }
 
-  .tree-canvas-caption {
-    max-width: calc(100% - 1.8rem);
+  .codex-tree-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    min-height: 0;
   }
 
-  .tree-controls {
+  .tree-search,
+  .tree-controls,
+  .tree-canvas-caption {
+    position: static;
+    left: auto;
+    right: auto;
     top: auto;
-    bottom: 0.75rem;
-    max-width: calc(100% - 1.7rem);
+    bottom: auto;
+    width: 100%;
+    max-width: none;
   }
 
   .tree-search {
-    width: min(240px, calc(100% - 1.7rem));
+    order: 1;
+  }
+
+  .tree-canvas-caption {
+    order: 2;
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+
+  .tree-controls {
+    order: 3;
+    justify-content: flex-start;
+  }
+
+  .tree-canvas {
+    order: 4;
+    height: max(260px, calc(100dvh - 34.6rem));
+    min-height: 260px;
+  }
+
+  .person-drawer {
+    order: 5;
+  }
+
+  .codex-page.tree-active {
+    gap: 0.7rem;
+  }
+
+  .codex-page.tree-active .tree-hero h1 {
+    font-size: 1.7rem;
+  }
+
+  .codex-page.tree-active .tree-hero .hero-subtitle {
+    font-size: 0.92rem;
+  }
+
+  .tab-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 0.2rem;
+  }
+
+  .tab-bar button {
+    flex: 0 0 auto;
   }
 
   .nav-toggle,
@@ -1345,28 +1410,62 @@ select {
   .site-nav {
     display: none;
     position: absolute;
-    right: 1rem;
-    top: 4.4rem;
+    right: 0;
+    top: calc(100% + 0.35rem);
+    z-index: 20;
     background: var(--navy);
     padding: 0.8rem;
     border-radius: 14px;
     flex-direction: column;
+    min-width: 12rem;
+    box-shadow: var(--shadow);
   }
 
   .site-nav.open {
     display: flex;
   }
 
-  .toc-sidebar {
+  .toc-sidebar,
+  .story-toc {
     display: none;
     position: fixed;
     inset: 0;
     z-index: 15;
     max-height: none;
     border-radius: 0;
+    top: 0;
   }
 
-  .toc-sidebar.open {
+  .toc-sidebar.open,
+  .story-toc.open {
     display: block;
+  }
+
+  .story-toc img {
+    max-width: 180px;
+  }
+
+  .book-section {
+    scroll-margin-top: 5.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand strong {
+    font-size: 1.18rem;
+  }
+
+  .header-inner {
+    padding: 0.7rem 0;
+  }
+
+  .tree-controls .btn {
+    padding: 0.42rem 0.72rem;
+    font-size: 0.86rem;
+  }
+
+  .tree-canvas {
+    min-height: 250px;
+    height: max(250px, calc(100dvh - 34.2rem));
   }
 }

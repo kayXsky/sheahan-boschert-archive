@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
+import { useCloseOnLocationChange } from '../hooks'
 import { SITE_TITLE } from '../lib/paths'
 
 const links = [
@@ -12,6 +13,7 @@ const links = [
 
 export function Layout() {
   const [open, setOpen] = useState(false)
+  useCloseOnLocationChange(() => setOpen(false))
 
   return (
     <div className="app-shell">
