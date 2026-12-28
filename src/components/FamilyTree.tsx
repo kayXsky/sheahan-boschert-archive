@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as
 import type { CodexIndex, EncyclopediaChapter, Person, YesterdayStory } from '../types'
 import { eraLabel, KAYLA_ID } from '../lib/paths'
 import { canExpandAncestors, defaultExpandedIds, layoutFamilyTree, lineageIds, NODE_H, NODE_W } from '../lib/treeLayout'
+import { useCloseOnLocationChange } from '../hooks'
 import { PersonDrawer } from './PersonDrawer'
 import { StatusBadge } from './StatusBadge'
 
@@ -19,7 +20,12 @@ interface ViewState {
 }
 
 const MIN_SCALE = 0.28
+const MOBILE_MIN_SCALE = 0.14
 const MAX_SCALE = 2.2
+
+function minScaleForViewport() {
+  return window.matchMedia('(max-width: 960px)').matches ? MOBILE_MIN_SCALE : MIN_SCALE
+}
 
 export function FamilyTree({ index, chapters, stories, initialFocusId }: FamilyTreeProps) {
   const startId = initialFocusId && index.peopleById.has(initialFocusId) ? initialFocusId : KAYLA_ID
@@ -28,6 +34,7 @@ export function FamilyTree({ index, chapters, stories, initialFocusId }: FamilyT
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const [view, setView] = useState<ViewState>({ x: 24, y: 24, scale: 1 })
+  useCloseOnLocationChange(() => setSelectedId(null))
   const [animate, setAnimate] = useState(false)
   const canvasRef = useRef<HTMLDivElement>(null)
   const viewRef = useRef(view)
@@ -65,12 +72,13 @@ export function FamilyTree({ index, chapters, stories, initialFocusId }: FamilyT
     (smooth = true) => {
       const canvas = canvasRef.current
       if (!canvas || !layout) return
-      const padX = 28
-      const padTop = 118
-      const padBottom = 52
+      const stacked = window.matchMedia('(max-width: 960px)').matches
+      const padX = stacked ? 16 : 28
+      const padTop = stacked ? 48 : 118
+      const padBottom = stacked ? 28 : 52
       const availW = Math.max(120, canvas.clientWidth - padX * 2)
       const availH = Math.max(120, canvas.clientHeight - padTop - padBottom)
-      const scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.min(availW / layout.width, availH / layout.height)))
+      const scale = Math.min(MAX_SCALE, Math.max(minScaleForViewport(), Math.min(availW / layout.width, availH / layout.height)))
       const x = (canvas.clientWidth - layout.width * scale) / 2
       const y = padTop + (availH - layout.height * scale) / 2
       setAnimate(smooth)
@@ -106,6 +114,14 @@ export function FamilyTree({ index, chapters, stories, initialFocusId }: FamilyT
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
+    const observer = new ResizeObserver(() => fitToScreen(false))
+    observer.observe(canvas)
+    return () => observer.disconnect()
+  }, [fitToScreen])
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
     const onWheel = (event: WheelEvent) => {
       event.preventDefault()
       const rect = canvas.getBoundingClientRect()
@@ -113,7 +129,7 @@ export function FamilyTree({ index, chapters, stories, initialFocusId }: FamilyT
       const cursorY = event.clientY - rect.top
       const current = viewRef.current
       const factor = event.deltaY < 0 ? 1.08 : 0.92
-      const nextScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, current.scale * factor))
+      const nextScale = Math.min(MAX_SCALE, Math.max(minScaleForViewport(), current.scale * factor))
       const worldX = (cursorX - current.x) / current.scale
       const worldY = (cursorY - current.y) / current.scale
       setAnimate(false)
@@ -139,7 +155,7 @@ export function FamilyTree({ index, chapters, stories, initialFocusId }: FamilyT
     const canvas = canvasRef.current
     if (!canvas) return
     const current = viewRef.current
-    const nextScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, current.scale * factor))
+    const nextScale = Math.min(MAX_SCALE, Math.max(minScaleForViewport(), current.scale * factor))
     const cx = canvas.clientWidth / 2
     const cy = canvas.clientHeight / 2
     const worldX = (cx - current.x) / current.scale
@@ -187,7 +203,7 @@ export function FamilyTree({ index, chapters, stories, initialFocusId }: FamilyT
       const rect = canvasRef.current.getBoundingClientRect()
       const cx = (a.x + b.x) / 2 - rect.left
       const cy = (a.y + b.y) / 2 - rect.top
-      const nextScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, pinch.current.scale * (distance / pinch.current.distance)))
+      const nextScale = Math.min(MAX_SCALE, Math.max(minScaleForViewport(), pinch.current.scale * (distance / pinch.current.distance)))
       const current = viewRef.current
       const worldX = (cx - current.x) / current.scale
       const worldY = (cy - current.y) / current.scale
@@ -223,6 +239,60 @@ export function FamilyTree({ index, chapters, stories, initialFocusId }: FamilyT
 
   return (
     <div className="codex-tree-stage">
+      <div className="tree-search" data-testid="tree-search">
+        <label>
+          <span>Jump to a person</span>
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search all 1,310 names"
+            aria-label="Search the family tree"
+          />
+        </label>
+        {matches.length ? (
+          <ul className="tree-search-results">
+            {matches.map((person) => (
+              <li key={person.id}>
+                <button type="button" onClick={() => recenter(person.id)}>
+                  <strong>{person.name}</strong>
+                  <small>{person.relationship_to_kayla}</small>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+
+      <div className="tree-controls" data-testid="tree-controls">
+        <button type="button" className="btn" onClick={() => zoomBy(1.15)} aria-label="Zoom in">
+          +
+        </button>
+        <button type="button" className="btn" onClick={() => zoomBy(0.87)} aria-label="Zoom out">
+          −
+        </button>
+        <button type="button" className="btn" onClick={() => fitToScreen(true)}>
+          Reset View
+        </button>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => {
+            recenter(KAYLA_ID)
+          }}
+        >
+          Center on Kayla
+        </button>
+        <button type="button" className="btn" onClick={() => fitToScreen(true)}>
+          Fit to Screen
+        </button>
+      </div>
+
+      <p className="tree-canvas-caption">
+        Centered on <strong>{focus.name}</strong>
+        {focus.relationship_to_kayla ? ` · ${focus.relationship_to_kayla}` : ''}. Drag to pan, scroll to zoom, and tap
+        + to unfold earlier generations.
+      </p>
+
       <div
         ref={canvasRef}
         className="tree-canvas"
@@ -232,60 +302,6 @@ export function FamilyTree({ index, chapters, stories, initialFocusId }: FamilyT
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
       >
-        <div className="tree-search" data-testid="tree-search">
-          <label>
-            <span>Jump to a person</span>
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search all 1,310 names"
-              aria-label="Search the family tree"
-            />
-          </label>
-          {matches.length ? (
-            <ul className="tree-search-results">
-              {matches.map((person) => (
-                <li key={person.id}>
-                  <button type="button" onClick={() => recenter(person.id)}>
-                    <strong>{person.name}</strong>
-                    <small>{person.relationship_to_kayla}</small>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
-
-        <div className="tree-controls" data-testid="tree-controls">
-          <button type="button" className="btn" onClick={() => zoomBy(1.15)} aria-label="Zoom in">
-            +
-          </button>
-          <button type="button" className="btn" onClick={() => zoomBy(0.87)} aria-label="Zoom out">
-            −
-          </button>
-          <button type="button" className="btn" onClick={() => fitToScreen(true)}>
-            Reset View
-          </button>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => {
-              recenter(KAYLA_ID)
-            }}
-          >
-            Center on Kayla
-          </button>
-          <button type="button" className="btn" onClick={() => fitToScreen(true)}>
-            Fit to Screen
-          </button>
-        </div>
-
-        <p className="tree-canvas-caption">
-          Centered on <strong>{focus.name}</strong>
-          {focus.relationship_to_kayla ? ` · ${focus.relationship_to_kayla}` : ''}. Drag to pan, scroll to zoom, and tap
-          + to unfold earlier generations.
-        </p>
-
         <div
           className={animate ? 'tree-world animate' : 'tree-world'}
           style={{

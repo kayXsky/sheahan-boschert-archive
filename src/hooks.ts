@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 
 export function useAsync<T>(loader: () => Promise<T>, deps: unknown[] = []) {
   const [data, setData] = useState<T | null>(null)
@@ -44,4 +45,18 @@ export function useDocumentTitle(title: string) {
   useEffect(() => {
     document.title = title
   }, [title])
+}
+
+export function useCloseOnLocationChange(close: () => void) {
+  const location = useLocation()
+  const skipFirst = useRef(true)
+  useEffect(() => {
+    if (skipFirst.current) {
+      skipFirst.current = false
+      return
+    }
+    close()
+    // Close overlays whenever the route, query, or hash changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname, location.search, location.hash, location.key])
 }
