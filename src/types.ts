@@ -37,11 +37,18 @@ export interface EncyclopediaData {
   chapters: EncyclopediaChapter[]
 }
 
+export interface StoryIllustration {
+  src: string
+  alt: string
+  caption?: string
+}
+
 export interface StoryChapter {
   id: string
   number: number
   title: string
   content_markdown: string
+  illustrations?: StoryIllustration[]
 }
 
 export interface YesterdayStory {
@@ -58,6 +65,7 @@ export interface YesterdayStory {
   author_note_markdown: string
   time_traveler_notes_count: number
   featured_ancestors: string[]
+  opening_illustrations?: StoryIllustration[]
 }
 
 export interface YesterdayVolume {

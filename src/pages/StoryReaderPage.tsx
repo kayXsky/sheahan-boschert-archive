@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Markdown } from '../components/Markdown'
+import { IllustratedChapterBody, OpeningIllustrations } from '../components/StoryIllustrations'
 import { ErrorState, LoadingState } from '../components/LoadingState'
 import { useAsync, useCloseOnLocationChange, useDocumentTitle } from '../hooks'
 import { loadYesterdayBook } from '../lib/data'
@@ -84,12 +85,14 @@ export function StoryReaderPage() {
             </div>
           ) : null}
 
+          <OpeningIllustrations illustrations={story.opening_illustrations} />
+
           {story.chapters.map((chapter) => (
             <section key={chapter.id} id={chapter.id} className="book-section">
               <h2>
                 Chapter {chapter.number}. {chapter.title}
               </h2>
-              <Markdown content={chapter.content_markdown} />
+              <IllustratedChapterBody chapter={chapter} />
             </section>
           ))}
 

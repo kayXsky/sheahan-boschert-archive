@@ -639,6 +639,59 @@ select {
   margin: 1.2rem 0;
 }
 
+.story-opening-illustrations,
+.story-illustration {
+  max-width: 100%;
+}
+
+.story-opening-illustrations {
+  margin: 1.4rem 0 0.4rem;
+}
+
+.story-illustration {
+  width: min(100%, 46rem);
+  margin: 1.35rem auto;
+  padding: 0.55rem 0.55rem 0.7rem;
+  background:
+    linear-gradient(180deg, #fbf4e4 0%, var(--parchment) 100%);
+  border: 1px solid var(--gold);
+  border-radius: 16px;
+  box-shadow:
+    0 12px 28px rgba(20, 33, 61, 0.08),
+    inset 0 0 0 1px rgba(182, 141, 64, 0.22);
+  overflow: hidden;
+}
+
+.story-illustration-opening {
+  width: min(100%, 52rem);
+  padding: 0.7rem 0.7rem 0.85rem;
+}
+
+.story-illustration img {
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  border-radius: 10px;
+  background: var(--ivory);
+}
+
+.story-illustration figcaption {
+  margin: 0.55rem 0.2rem 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-family: var(--read);
+}
+
+.book-section .prose + .story-illustration,
+.book-section .story-illustration + .prose {
+  margin-top: 1.15rem;
+}
+
+.book-section .prose p:last-child,
+.book-section .prose blockquote:last-child {
+  margin-bottom: 0.85rem;
+}
+
 .note-traveler,
 .note-tradition,
 .note-quote,
@@ -1448,6 +1501,15 @@ select {
   .book-section {
     scroll-margin-top: 5.5rem;
   }
+
+  .story-illustration,
+  .story-illustration-opening {
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    padding: 0.45rem 0.45rem 0.55rem;
+    border-radius: 14px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -1467,5 +1529,14 @@ select {
   .tree-canvas {
     min-height: 250px;
     height: max(250px, calc(100dvh - 34.2rem));
+  }
+
+  .book-page {
+    padding: 1.15rem;
+  }
+
+  .story-illustration,
+  .story-illustration-opening {
+    padding: 0.38rem 0.38rem 0.48rem;
   }
 }
