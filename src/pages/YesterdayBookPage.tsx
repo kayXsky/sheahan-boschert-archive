@@ -33,9 +33,9 @@ export function YesterdayBookPage() {
         <figure className="lineup-card">
           <img
             src={assetUrl(book.data.series_intro.character_lineup_image)}
-            alt="Character lineup for The Yesterday Book"
+            alt="Alyssa, Raven, Audicy, and Pearl, the four sisters of The Yesterday Book"
           />
-          <figcaption>Alyssa, Raven, Audicy, Pearl, and Mom.</figcaption>
+          <figcaption>Alyssa, Raven, Audicy, and Pearl—the four sisters of <em>The Yesterday Book</em>.</figcaption>
         </figure>
       </section>
 

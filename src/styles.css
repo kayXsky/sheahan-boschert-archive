@@ -209,6 +209,157 @@ select {
   color: var(--muted);
 }
 
+.home-page {
+  gap: 1.15rem;
+}
+
+.home-hero h1 {
+  font-size: clamp(2.1rem, 4.4vw, 3.35rem);
+  margin-bottom: 0.4rem;
+}
+
+.home-hero .hero-dedication {
+  font-family: var(--read);
+  font-size: 1.08rem;
+  font-style: italic;
+  margin: 0 0 0.7rem;
+}
+
+.hero-lead {
+  font-family: var(--read);
+  font-size: 1.08rem;
+  color: var(--navy-soft);
+  margin: 0;
+  max-width: 78ch;
+}
+
+.pillar-grid,
+.yesterday-feature-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.pillar-grid {
+  grid-template-columns: repeat(3, 1fr);
+  align-items: stretch;
+}
+
+.pillar-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-top: 6px solid var(--navy);
+  box-shadow: var(--shadow);
+  padding: 1.1rem 1.15rem 1.2rem;
+  border-radius: 22px;
+}
+
+.pillar-encyclopedia {
+  border-top-color: var(--navy);
+  background: linear-gradient(180deg, #f4f6fa 0%, var(--card) 42%);
+}
+
+.pillar-yesterday {
+  border-top-color: var(--burgundy);
+  background: linear-gradient(180deg, #f8ece8 0%, var(--card) 42%);
+}
+
+.pillar-codex {
+  border-top-color: var(--gold-deep);
+  background: linear-gradient(180deg, #f8f1de 0%, var(--card) 42%);
+}
+
+.pillar-badge {
+  margin: 0;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--gold-deep);
+}
+
+.pillar-encyclopedia .pillar-badge {
+  color: var(--navy);
+}
+
+.pillar-yesterday .pillar-badge {
+  color: var(--burgundy);
+}
+
+.pillar-card h2,
+.home-section h2 {
+  font-family: var(--serif);
+  color: var(--navy);
+  margin: 0;
+}
+
+.pillar-card h2 {
+  font-size: 1.85rem;
+  line-height: 1.15;
+}
+
+.pillar-stat {
+  margin: 0;
+  font-weight: 700;
+  color: var(--navy-soft);
+}
+
+.pillar-card p {
+  margin: 0;
+}
+
+.pillar-cta {
+  margin-top: auto;
+  align-self: flex-start;
+  text-decoration: none;
+}
+
+.home-section {
+  padding-top: 0.4rem;
+}
+
+.archival-card {
+  border-left: 6px solid var(--navy);
+}
+
+.archival-card .prose p,
+.storybook-card .prose p {
+  max-width: none;
+}
+
+.yesterday-feature {
+  padding: 1.2rem;
+  border: 1px dashed #d7b7b0;
+  border-radius: 26px;
+  background: rgba(248, 236, 232, 0.45);
+}
+
+.yesterday-feature-grid {
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: start;
+}
+
+.storybook-card {
+  border-left: 6px solid var(--burgundy);
+}
+
+.storybook-card .btn {
+  display: inline-flex;
+  margin-top: 0.4rem;
+  text-decoration: none;
+}
+
+.fiction-note {
+  margin: 1rem 0 0.8rem;
+  padding: 0.8rem 1rem;
+  border-left: 4px solid var(--burgundy);
+  background: #f8ece8;
+  border-radius: 0 12px 12px 0;
+  color: var(--navy-soft);
+}
+
 .stats-row,
 .nav-cards,
 .home-grid,
@@ -331,8 +482,13 @@ select {
 
 .encyclopedia-page,
 .story-page {
-  grid-template-columns: 300px 1fr;
+  grid-template-columns: 300px minmax(0, 1fr);
   align-items: start;
+}
+
+.reading-column,
+.book-page {
+  min-width: 0;
 }
 
 .toc-sidebar,
@@ -367,6 +523,18 @@ select {
 .toc-chapter small {
   display: block;
   color: var(--muted);
+}
+
+.toc-era {
+  display: block;
+  color: var(--gold-deep);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.toc-title {
+  display: block;
 }
 
 .toc-section {
@@ -434,9 +602,12 @@ select {
 
 .prose table {
   width: 100%;
+  max-width: 100%;
   border-collapse: collapse;
   margin: 1rem 0;
   font-size: 0.95rem;
+  display: block;
+  overflow-x: auto;
 }
 
 .prose th,
@@ -444,6 +615,11 @@ select {
   border: 1px solid var(--line);
   padding: 0.4rem 0.5rem;
   text-align: left;
+  overflow-wrap: break-word;
+}
+
+.prose a {
+  overflow-wrap: anywhere;
 }
 
 .prose-figure {
@@ -706,6 +882,8 @@ select {
   .stats-row,
   .nav-cards,
   .home-grid,
+  .pillar-grid,
+  .yesterday-feature-grid,
   .highlight-grid,
   .encyclopedia-page,
   .story-page,

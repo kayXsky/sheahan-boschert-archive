@@ -3,8 +3,12 @@ export type VerificationStatus = 'Proven' | 'Family Legend' | 'Open Mystery' | s
 export interface ProjectIntro {
   title: string
   subtitle: string
-  content_markdown: string
+  lead: string
+  about_markdown: string
+  yesterday_book_intro: string
+  yesterday_book_note: string
   character_lineup_image: string
+  character_lineup_caption: string
   privacy_note: string
 }
 
