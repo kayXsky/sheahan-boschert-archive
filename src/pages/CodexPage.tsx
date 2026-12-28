@@ -3,23 +3,28 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { FamilyTree } from '../components/FamilyTree'
 import { ErrorState, LoadingState } from '../components/LoadingState'
 import { MigrationMap } from '../components/MigrationMap'
-import { PersonCard } from '../components/PersonChip'
 import { StatusBadge } from '../components/StatusBadge'
+import { TimelineExplorer } from '../components/TimelineExplorer'
 import { useAsync, useDebouncedValue, useDocumentTitle } from '../hooks'
-import { loadCodex } from '../lib/data'
+import { loadCodex, loadEncyclopedia, loadYesterdayBook } from '../lib/data'
 import { eraLabel, isFeaturedAncestor, personPath, surnameOf, SITE_TITLE } from '../lib/paths'
 import type { Person } from '../types'
 
-type CodexTab = 'people' | 'tree' | 'timeline' | 'migrations' | 'mysteries'
+type CodexTab = 'tree' | 'people' | 'timeline' | 'migrations' | 'mysteries'
 type PeopleFilter = 'all' | 'featured' | 'documents' | 'links'
 
 const PAGE_SIZE = 40
+const TABS: CodexTab[] = ['tree', 'people', 'timeline', 'migrations', 'mysteries']
 
 export function CodexPage() {
   useDocumentTitle(`Family Codex · ${SITE_TITLE}`)
   const codex = useAsync(loadCodex, [])
+  const encyclopedia = useAsync(loadEncyclopedia, [])
+  const yesterday = useAsync(loadYesterdayBook, [])
   const [params, setParams] = useSearchParams()
-  const tab = (params.get('tab') as CodexTab) || 'people'
+  const requestedTab = params.get('tab') as CodexTab | null
+  const tab: CodexTab = requestedTab && TABS.includes(requestedTab) ? requestedTab : 'tree'
+  const focusPersonId = params.get('person') ?? undefined
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<PeopleFilter>('all')
   const [page, setPage] = useState(0)
@@ -44,26 +49,45 @@ export function CodexPage() {
   const safePage = Math.min(page, pageCount - 1)
   const visible = filteredPeople.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE)
 
-  function setTab(next: CodexTab) {
-    setParams(next === 'people' ? {} : { tab: next })
+  function setTab(next: CodexTab, personId?: string) {
+    const nextParams: Record<string, string> = {}
+    if (next !== 'tree') nextParams.tab = next
+    if (personId) nextParams.person = personId
+    setParams(nextParams)
   }
 
-  if (codex.loading) return <LoadingState label="Opening the Family Codex…" />
+  function inspectOnTree(personId: string) {
+    setTab('tree', personId)
+  }
+
+  if (codex.loading || encyclopedia.loading || yesterday.loading) {
+    return <LoadingState label="Opening the Family Codex…" />
+  }
   if (codex.error || !codex.data) return <ErrorState message={codex.error ?? 'Codex unavailable'} />
+  if (encyclopedia.error || !encyclopedia.data) {
+    return <ErrorState message={encyclopedia.error ?? 'Encyclopedia unavailable'} />
+  }
+  if (yesterday.error || !yesterday.data) {
+    return <ErrorState message={yesterday.error ?? 'The Yesterday Book is unavailable'} />
+  }
 
   return (
-    <div className="page codex-page">
-      <header className="hero compact">
+    <div className={tab === 'tree' ? 'page codex-page tree-active' : 'page codex-page'}>
+      <header className={tab === 'tree' ? 'hero compact tree-hero' : 'hero compact'}>
         <p className="eyebrow">Interactive archive</p>
         <h1>Family Codex</h1>
-        <p className="hero-subtitle">{codex.data.data.perspective}</p>
+        {tab === 'tree' ? (
+          <p className="hero-subtitle">Pan, zoom, and unfold Kayla Dammerich’s family from her daughters back through the Sheahan and Boschert lines.</p>
+        ) : (
+          <p className="hero-subtitle">{codex.data.data.perspective}</p>
+        )}
       </header>
 
       <div className="tab-bar" role="tablist">
         {(
           [
-            ['people', `People (${codex.data.data.people.length.toLocaleString()})`],
-            ['tree', 'Family Tree'],
+            ['tree', 'Interactive Tree'],
+            ['people', `All ${codex.data.data.people.length.toLocaleString()} People`],
             ['timeline', `Timeline (${codex.data.data.timeline.length})`],
             ['migrations', `Migrations (${codex.data.data.migrations.length})`],
             ['mysteries', `Open Mysteries (${codex.data.data.open_mysteries.length})`],
@@ -81,6 +105,15 @@ export function CodexPage() {
           </button>
         ))}
       </div>
+
+      {tab === 'tree' ? (
+        <FamilyTree
+          index={codex.data}
+          chapters={encyclopedia.data.chapters}
+          stories={yesterday.data.stories}
+          initialFocusId={focusPersonId}
+        />
+      ) : null}
 
       {tab === 'people' ? (
         <section className="panel">
@@ -115,9 +148,30 @@ export function CodexPage() {
           <p className="result-count">
             Showing {visible.length} of {filteredPeople.length.toLocaleString()} people
           </p>
-          <div className="people-grid">
+          <div className="directory-list">
             {visible.map((person) => (
-              <PersonCard key={person.id} person={person} extra={eraLabel(person)} />
+              <article key={person.id} className="directory-row">
+                <div>
+                  <div className="person-card-top">
+                    <Link to={personPath(person.id)}>
+                      <strong>{person.name}</strong>
+                    </Link>
+                    <StatusBadge status={person.verification_status} />
+                  </div>
+                  <p>
+                    {person.relationship_to_kayla} · {person.living ? 'Living' : eraLabel(person)}
+                    {person.document_ids.length ? ` · ${person.document_ids.length} documents` : ''}
+                  </p>
+                </div>
+                <div className="chip-row">
+                  <button type="button" className="btn btn-gold" onClick={() => inspectOnTree(person.id)}>
+                    Inspect on Tree
+                  </button>
+                  <Link className="btn" to={personPath(person.id)}>
+                    Open dossier
+                  </Link>
+                </div>
+              </article>
             ))}
           </div>
           <div className="pager">
@@ -139,46 +193,21 @@ export function CodexPage() {
         </section>
       ) : null}
 
-      {tab === 'tree' ? (
-        <section className="panel">
-          <FamilyTree index={codex.data} />
-        </section>
+      {tab === 'timeline' ? (
+        <TimelineExplorer
+          events={codex.data.data.timeline}
+          peopleById={codex.data.peopleById}
+          onInspectPerson={inspectOnTree}
+        />
       ) : null}
-
-      {tab === 'timeline' ? <TimelinePanel events={codex.data.data.timeline} peopleById={codex.data.peopleById} /> : null}
 
       {tab === 'migrations' ? (
         <section className="panel">
           <p className="lede">
-            Solid navy arcs follow documented journeys. Dashed burgundy arcs are inferred from different places recorded
-            for a person; the exact route and date may not survive.
+            Follow the family from German towns and colonial ports to Kentucky, Indiana, Illinois, Missouri, and Florida’s
+            Space Coast. Click a route or city to open the ancestors and years behind that journey.
           </p>
-          <MigrationMap arcs={codex.data.data.migrations} />
-          <div className="stack-list">
-            {codex.data.data.migrations.map((arc) => (
-              <article key={arc.id} className="record-card">
-                <div className="person-card-top">
-                  <strong>{arc.label}</strong>
-                  <StatusBadge status={arc.status} />
-                </div>
-                <p>
-                  {arc.from} → {arc.to} · {arc.era} · {arc.family_branch}
-                </p>
-                {/inferred/i.test(arc.basis) ? <p className="approx">Approximate / inferred route</p> : null}
-                <p>{arc.basis}</p>
-                <div className="chip-row">
-                  {arc.person_ids.map((id) => {
-                    const person = codex.data!.peopleById.get(id)
-                    return person ? (
-                      <Link key={id} to={personPath(id)}>
-                        {person.name}
-                      </Link>
-                    ) : null
-                  })}
-                </div>
-              </article>
-            ))}
-          </div>
+          <MigrationMap arcs={codex.data.data.migrations} index={codex.data} onInspectPerson={inspectOnTree} />
         </section>
       ) : null}
 
@@ -200,9 +229,14 @@ export function CodexPage() {
                 {mystery.person_ids.map((id) => {
                   const person = codex.data!.peopleById.get(id)
                   return person ? (
-                    <Link key={id} className="person-chip" to={personPath(id)}>
-                      {person.name}
-                    </Link>
+                    <span key={id} className="chip-row">
+                      <Link className="person-chip" to={personPath(id)}>
+                        {person.name}
+                      </Link>
+                      <button type="button" className="btn" onClick={() => inspectOnTree(id)}>
+                        Inspect on Tree
+                      </button>
+                    </span>
                   ) : null
                 })}
               </div>
@@ -211,85 +245,6 @@ export function CodexPage() {
         </section>
       ) : null}
     </div>
-  )
-}
-
-function TimelinePanel({
-  events,
-  peopleById,
-}: {
-  events: { id: string; date: string; year: number | null; title: string; description: string; person_ids: string[]; status: string; encyclopedia_chapter: string | null }[]
-  peopleById: Map<string, Person>
-}) {
-  const [query, setQuery] = useState('')
-  const [page, setPage] = useState(0)
-  const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase()
-    if (!needle) return events
-    return events.filter(
-      (event) =>
-        event.title.toLowerCase().includes(needle) ||
-        event.description.toLowerCase().includes(needle) ||
-        String(event.year ?? '').includes(needle) ||
-        event.date.toLowerCase().includes(needle),
-    )
-  }, [events, query])
-  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
-  const safePage = Math.min(page, pageCount - 1)
-  const visible = filtered.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE)
-
-  return (
-    <section className="panel">
-      <label className="search-field">
-        <span>Search the timeline</span>
-        <input
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value)
-            setPage(0)
-          }}
-          placeholder="Year, place, or event"
-        />
-      </label>
-      <div className="timeline-list">
-        {visible.map((event) => (
-          <article key={event.id} className="timeline-item">
-            <time>{event.date}</time>
-            <div>
-              <div className="person-card-top">
-                <strong>{event.title}</strong>
-                <StatusBadge status={event.status} />
-              </div>
-              <p>{event.description}</p>
-              <div className="chip-row">
-                {event.encyclopedia_chapter ? (
-                  <Link to={`/encyclopedia/${event.encyclopedia_chapter}`}>Encyclopedia chapter</Link>
-                ) : null}
-                {event.person_ids.map((id) => {
-                  const person = peopleById.get(id)
-                  return person ? (
-                    <Link key={id} to={personPath(id)}>
-                      {person.name}
-                    </Link>
-                  ) : null
-                })}
-              </div>
-            </div>
-          </article>
-        ))}
-      </div>
-      <div className="pager">
-        <button type="button" className="btn" disabled={safePage === 0} onClick={() => setPage(safePage - 1)}>
-          Previous
-        </button>
-        <span>
-          Page {safePage + 1} of {pageCount}
-        </span>
-        <button type="button" className="btn" disabled={safePage >= pageCount - 1} onClick={() => setPage(safePage + 1)}>
-          Next
-        </button>
-      </div>
-    </section>
   )
 }
 
